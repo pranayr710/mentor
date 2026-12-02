@@ -1,0 +1,12 @@
+{
+  "description": "A lazy dynamic import() is still a dependency.",
+  "language": "typescript",
+  "violations": [
+    {
+      "from": "src/controllers/orders.ts",
+      "line": 3,
+      "to": "src/repo/orders.ts"
+    }
+  ],
+  "cycles": []
+}

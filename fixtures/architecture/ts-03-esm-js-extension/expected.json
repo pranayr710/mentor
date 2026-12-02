@@ -1,0 +1,12 @@
+{
+  "description": "ESM TypeScript imports './x.js' for the source file x.ts.",
+  "language": "typescript",
+  "violations": [
+    {
+      "from": "src/controllers/orders.ts",
+      "line": 2,
+      "to": "src/repo/orders.ts"
+    }
+  ],
+  "cycles": []
+}

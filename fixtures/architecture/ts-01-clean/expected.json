@@ -1,0 +1,6 @@
+{
+  "description": "Control: a layered project that follows its design.",
+  "language": "typescript",
+  "violations": [],
+  "cycles": []
+}

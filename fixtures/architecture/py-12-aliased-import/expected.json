@@ -1,0 +1,12 @@
+{
+  "description": "`import app.repo.db as store`.",
+  "language": "python",
+  "violations": [
+    {
+      "from": "app/controllers/orders.py",
+      "line": 2,
+      "to": "app/repo/db.py"
+    }
+  ],
+  "cycles": []
+}

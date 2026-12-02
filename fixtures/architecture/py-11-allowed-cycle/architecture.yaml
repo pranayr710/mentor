@@ -1,0 +1,7 @@
+components:
+  a: ["app/a/**"]
+  b: ["app/b/**"]
+  package: ["app/__init__.py"]
+allow:
+  a: [b, package]
+  b: [a, package]

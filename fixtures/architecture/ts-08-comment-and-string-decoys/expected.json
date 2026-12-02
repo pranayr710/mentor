@@ -1,0 +1,6 @@
+{
+  "description": "Control: imports that appear only in a comment and a string are not dependencies.",
+  "language": "typescript",
+  "violations": [],
+  "cycles": []
+}

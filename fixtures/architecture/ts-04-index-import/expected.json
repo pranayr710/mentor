@@ -1,0 +1,12 @@
+{
+  "description": "Importing a folder resolves to its index file.",
+  "language": "typescript",
+  "violations": [
+    {
+      "from": "src/controllers/orders.ts",
+      "line": 1,
+      "to": "src/repo/index.ts"
+    }
+  ],
+  "cycles": []
+}

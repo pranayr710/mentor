@@ -1,0 +1,12 @@
+{
+  "description": "A type-only import still couples the controller to the repository's model.",
+  "language": "typescript",
+  "violations": [
+    {
+      "from": "src/controllers/orders.ts",
+      "line": 2,
+      "to": "src/repo/orders.ts"
+    }
+  ],
+  "cycles": []
+}

@@ -1,0 +1,18 @@
+{
+  "description": "The repository calling up into a controller: wrong direction, and a cycle.",
+  "language": "typescript",
+  "violations": [
+    {
+      "from": "src/repo/orders.ts",
+      "line": 1,
+      "to": "src/controllers/orders.ts"
+    }
+  ],
+  "cycles": [
+    [
+      "controller",
+      "repository",
+      "service"
+    ]
+  ]
+}

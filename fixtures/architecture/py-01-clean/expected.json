@@ -1,0 +1,6 @@
+{
+  "description": "Control: a layered Python package that follows its design.",
+  "language": "python",
+  "violations": [],
+  "cycles": []
+}

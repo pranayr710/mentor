@@ -1,0 +1,11 @@
+{
+  "description": "Two components that may import each other still form a cycle.",
+  "language": "typescript",
+  "violations": [],
+  "cycles": [
+    [
+      "a",
+      "b"
+    ]
+  ]
+}

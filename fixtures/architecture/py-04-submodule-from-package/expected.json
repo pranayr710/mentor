@@ -1,0 +1,17 @@
+{
+  "description": "`from app.repo import db` imports the submodule db.",
+  "language": "python",
+  "violations": [
+    {
+      "from": "app/controllers/orders.py",
+      "line": 2,
+      "to": "app/repo/__init__.py"
+    },
+    {
+      "from": "app/controllers/orders.py",
+      "line": 2,
+      "to": "app/repo/db.py"
+    }
+  ],
+  "cycles": []
+}

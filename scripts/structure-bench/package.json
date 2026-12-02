@@ -1,0 +1,9 @@
+{
+  "name": "structure-bench",
+  "private": true,
+  "description": "Comparison tools for scripts/structure-bench/run.mjs",
+  "devDependencies": {
+    "dependency-cruiser": "18.9.0",
+    "typescript": "5.9.3"
+  }
+}

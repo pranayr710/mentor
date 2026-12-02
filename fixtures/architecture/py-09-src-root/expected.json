@@ -1,0 +1,12 @@
+{
+  "description": "Absolute imports rooted at a src/ folder.",
+  "language": "python",
+  "violations": [
+    {
+      "from": "src/app/controllers/orders.py",
+      "line": 2,
+      "to": "src/app/repo/db.py"
+    }
+  ],
+  "cycles": []
+}

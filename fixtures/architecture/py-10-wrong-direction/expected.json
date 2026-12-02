@@ -1,0 +1,17 @@
+{
+  "description": "The repository importing a service: wrong direction, and a cycle.",
+  "language": "python",
+  "violations": [
+    {
+      "from": "app/repo/db.py",
+      "line": 1,
+      "to": "app/services/orders.py"
+    }
+  ],
+  "cycles": [
+    [
+      "repository",
+      "service"
+    ]
+  ]
+}

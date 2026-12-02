@@ -197,7 +197,7 @@ want the `lumina/` companion tool — the submission itself does not need Python
 git clone https://github.com/nitrostacklh/command-global.git
 cd command-global
 npm run install:all      # deps for sentinel/ and lumina/
-npm run verify           # sentinel build + 128 tests + the fixture guard
+npm run verify           # 133 tests, the fixture guard, the walk, the doc check
 ```
 
 `npm run verify` is the one command that tells you the repo is healthy. It should end with
@@ -300,6 +300,64 @@ scripts/run_demo.ps1               # + the live Atlas pricing service on :8000
 Kept because two parts are still live assets rather than archaeology: `service/` is a
 genuinely running pricing service with a bug-injection mechanism, and `dashboard/` is a
 working human-approval UI.
+
+### The structure check — `mentor` CLI and `check_architecture`
+
+Drift in build *order* is one failure; code that ignores the design's *boundaries* is
+the other. `sentinel/src/modules/structure/` parses every TypeScript/JavaScript and
+Python file with tree-sitter, resolves each import to a file, and checks the import
+graph against the rules: either an `architecture.yaml` or the student's own Lumina plan
+(an arrow A → B in the plan means B may import A). It reports each forbidden import at
+its `file:line`, and any cycle between components.
+
+```bash
+npm run sentinel:build
+npm run mentor -- validate <dir> --rules architecture.yaml   # exit 1 on any violation
+npm run mentor -- diff <repo> --base main --head HEAD --rules plan.lumina.json
+                                                               # exit 1 only on violations the change introduced
+npm run mentor -- scan <dir> --json                            # the import graph itself
+```
+
+The same check is the `check_architecture` MCP tool on sentinel. Like every other tool,
+it reports and stops: `fix` is always `null`.
+
+**Accuracy, against the established tools.** 26 small fixtures
+([`fixtures/architecture/`](fixtures/architecture/)), each with its expected answer
+written down in `expected.json` before any tool ran. They cover the import forms that
+trip up a regex: `.js` paths pointing at `.ts` files, index files, type-only imports,
+`require`, dynamic `import()`, re-export barrels, multi-line imports, relative and
+`src/`-rooted Python imports, imports inside functions, and imports that only appear in
+comments or strings. Each comparison tool gets the configuration a competent user would
+write for the same rules.
+
+| Tool | Fixtures | Precision | Recall | Correct line | Cycles found | Time (all its fixtures) |
+|---|---|---|---|---|---|---|
+| MENTOR | 26 (TS + Python) | 100% (19/19) | 100% (19/19) | 19/19 | 4/4 | 77 ms |
+| dependency-cruiser 18.9.0 | 14 (TS) | 100% (10/10) | 100% (10/10) | not reported | 2/2 | 6.4 s |
+| import-linter 2.17 | 12 (Python) | 100% (9/9) | 100% (9/9) | not scored | not scored | 1.6 s |
+
+```bash
+npm --prefix scripts/structure-bench install    # dependency-cruiser, typescript
+pip install import-linter==2.17                 # optional, for the Python column
+npm run bench:structure -- --python "$(which python3)"
+```
+
+**What this does and does not show.** All three tools get every fixture right, so this
+is not a claim that MENTOR finds violations the others miss: it shows that its parser and
+resolver match two mature tools on the cases that matter. The fixtures are small and were
+written by the same author as the checker. The time column is mostly process start-up
+(the others are run once per fixture as a CLI; MENTOR in-process), not a speed result.
+import-linter is run with `allow_indirect_imports = True` so it judges direct imports
+like the other two; by default it also forbids indirect chains, which is a stricter rule.
+On a real codebase, ClassGraph's backend, the check resolved all 465 internal imports
+across 188 files with none left unresolved, and a re-run with the content-hash cache took
+12 ms instead of 553 ms.
+
+**What MENTOR adds** is not better parsing. The rules come from the design the student
+drew, so "your code ignores your plan" is checked from the same `lumina.plan/v1` file as
+build order; one tool covers both TypeScript and Python; violations come with a line
+number; `diff` fails only on what a change introduced, so it can gate a pull request on an
+existing codebase; and it runs as an MCP tool that explains without fixing.
 
 ---
 

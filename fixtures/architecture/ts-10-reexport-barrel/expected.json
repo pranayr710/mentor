@@ -1,0 +1,6 @@
+{
+  "description": "Control: a service barrel re-exporting the repository is the service's own (allowed) dependency.",
+  "language": "typescript",
+  "violations": [],
+  "cycles": []
+}

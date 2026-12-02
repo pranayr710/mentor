@@ -1,0 +1,12 @@
+{
+  "description": "A controller re-exporting from the repository depends on it.",
+  "language": "typescript",
+  "violations": [
+    {
+      "from": "src/controllers/orders.ts",
+      "line": 2,
+      "to": "src/repo/orders.ts"
+    }
+  ],
+  "cycles": []
+}

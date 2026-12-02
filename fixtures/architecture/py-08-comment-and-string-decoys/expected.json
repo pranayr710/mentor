@@ -1,0 +1,6 @@
+{
+  "description": "Control: imports that appear only in a comment and a docstring are not dependencies.",
+  "language": "python",
+  "violations": [],
+  "cycles": []
+}

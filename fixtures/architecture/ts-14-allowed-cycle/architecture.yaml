@@ -1,0 +1,6 @@
+components:
+  a: ["src/a/**"]
+  b: ["src/b/**"]
+allow:
+  a: [b]
+  b: [a]

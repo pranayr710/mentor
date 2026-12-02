@@ -1,0 +1,231 @@
+{
+  "versions": {
+    "dependency-cruiser": "18.9.0",
+    "import-linter": "2.17"
+  },
+  "summary": [
+    {
+      "tool": "mentor",
+      "cases": 26,
+      "tp": 19,
+      "fp": 0,
+      "fn": 0,
+      "precision": "100%",
+      "recall": "100%",
+      "lines": "19/19",
+      "cycles": "4/4",
+      "ms": 81,
+      "misses": []
+    },
+    {
+      "tool": "dependency-cruiser",
+      "cases": 14,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "precision": "100%",
+      "recall": "100%",
+      "lines": "—",
+      "cycles": "2/2",
+      "ms": 6859,
+      "misses": []
+    },
+    {
+      "tool": "import-linter",
+      "cases": 12,
+      "tp": 9,
+      "fp": 0,
+      "fn": 0,
+      "precision": "100%",
+      "recall": "100%",
+      "lines": "—",
+      "cycles": "not checked",
+      "ms": 1539,
+      "misses": []
+    }
+  ],
+  "perCase": [
+    {
+      "case": "py-01-clean",
+      "expected": 0,
+      "cycleExpected": false,
+      "mentor": "0/0",
+      "import-linter": "0/0"
+    },
+    {
+      "case": "py-02-absolute-import",
+      "expected": 1,
+      "cycleExpected": false,
+      "mentor": "1/1",
+      "import-linter": "1/1"
+    },
+    {
+      "case": "py-03-relative-import",
+      "expected": 1,
+      "cycleExpected": false,
+      "mentor": "1/1",
+      "import-linter": "1/1"
+    },
+    {
+      "case": "py-04-submodule-from-package",
+      "expected": 1,
+      "cycleExpected": false,
+      "mentor": "1/1",
+      "import-linter": "1/1"
+    },
+    {
+      "case": "py-05-multiline",
+      "expected": 1,
+      "cycleExpected": false,
+      "mentor": "1/1",
+      "import-linter": "1/1"
+    },
+    {
+      "case": "py-06-import-in-function",
+      "expected": 1,
+      "cycleExpected": false,
+      "mentor": "1/1",
+      "import-linter": "1/1"
+    },
+    {
+      "case": "py-07-plain-import",
+      "expected": 1,
+      "cycleExpected": false,
+      "mentor": "1/1",
+      "import-linter": "1/1"
+    },
+    {
+      "case": "py-08-comment-and-string-decoys",
+      "expected": 0,
+      "cycleExpected": false,
+      "mentor": "0/0",
+      "import-linter": "0/0"
+    },
+    {
+      "case": "py-09-src-root",
+      "expected": 1,
+      "cycleExpected": false,
+      "mentor": "1/1",
+      "import-linter": "1/1"
+    },
+    {
+      "case": "py-10-wrong-direction",
+      "expected": 1,
+      "cycleExpected": true,
+      "mentor": "1/1 ⟳",
+      "import-linter": "1/1"
+    },
+    {
+      "case": "py-11-allowed-cycle",
+      "expected": 0,
+      "cycleExpected": true,
+      "mentor": "0/0 ⟳",
+      "import-linter": "0/0"
+    },
+    {
+      "case": "py-12-aliased-import",
+      "expected": 1,
+      "cycleExpected": false,
+      "mentor": "1/1",
+      "import-linter": "1/1"
+    },
+    {
+      "case": "ts-01-clean",
+      "expected": 0,
+      "cycleExpected": false,
+      "mentor": "0/0",
+      "dependency-cruiser": "0/0"
+    },
+    {
+      "case": "ts-02-controller-to-repo",
+      "expected": 1,
+      "cycleExpected": false,
+      "mentor": "1/1",
+      "dependency-cruiser": "1/1"
+    },
+    {
+      "case": "ts-03-esm-js-extension",
+      "expected": 1,
+      "cycleExpected": false,
+      "mentor": "1/1",
+      "dependency-cruiser": "1/1"
+    },
+    {
+      "case": "ts-04-index-import",
+      "expected": 1,
+      "cycleExpected": false,
+      "mentor": "1/1",
+      "dependency-cruiser": "1/1"
+    },
+    {
+      "case": "ts-05-type-only",
+      "expected": 1,
+      "cycleExpected": false,
+      "mentor": "1/1",
+      "dependency-cruiser": "1/1"
+    },
+    {
+      "case": "ts-06-dynamic-import",
+      "expected": 1,
+      "cycleExpected": false,
+      "mentor": "1/1",
+      "dependency-cruiser": "1/1"
+    },
+    {
+      "case": "ts-07-require",
+      "expected": 1,
+      "cycleExpected": false,
+      "mentor": "1/1",
+      "dependency-cruiser": "1/1"
+    },
+    {
+      "case": "ts-08-comment-and-string-decoys",
+      "expected": 0,
+      "cycleExpected": false,
+      "mentor": "0/0",
+      "dependency-cruiser": "0/0"
+    },
+    {
+      "case": "ts-09-multiline-import",
+      "expected": 1,
+      "cycleExpected": false,
+      "mentor": "1/1",
+      "dependency-cruiser": "1/1"
+    },
+    {
+      "case": "ts-10-reexport-barrel",
+      "expected": 0,
+      "cycleExpected": false,
+      "mentor": "0/0",
+      "dependency-cruiser": "0/0"
+    },
+    {
+      "case": "ts-11-export-from",
+      "expected": 1,
+      "cycleExpected": false,
+      "mentor": "1/1",
+      "dependency-cruiser": "1/1"
+    },
+    {
+      "case": "ts-12-tsx-component",
+      "expected": 1,
+      "cycleExpected": false,
+      "mentor": "1/1",
+      "dependency-cruiser": "1/1"
+    },
+    {
+      "case": "ts-13-repo-to-controller",
+      "expected": 1,
+      "cycleExpected": true,
+      "mentor": "1/1 ⟳",
+      "dependency-cruiser": "1/1 ⟳"
+    },
+    {
+      "case": "ts-14-allowed-cycle",
+      "expected": 0,
+      "cycleExpected": true,
+      "mentor": "0/0 ⟳",
+      "dependency-cruiser": "0/0 ⟳"
+    }
+  ]
+}

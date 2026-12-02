@@ -1,0 +1,9 @@
+components:
+  controller: ["app/controllers/**"]
+  service: ["app/services/**"]
+  repository: ["app/repo/**"]
+  package: ["app/__init__.py"]
+allow:
+  controller: [service, package]
+  service: [repository, package]
+  repository: [package]

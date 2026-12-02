@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the three servers
+        run: |
+          npm --prefix mcp-roster ci
+          npm --prefix sentinel ci
+          npm --prefix mcp-profile ci
+      # Tests for all three servers, the fixture guard, the end-to-end walk, the doc check.
+      - run: npm run verify
+
+  structure-bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm --prefix sentinel ci && npm --prefix sentinel run build
+      - run: npm --prefix scripts/structure-bench ci
+      - run: pip install import-linter==2.17
+      - run: npm run bench:structure -- --python "$(which python)" | tee bench.txt
+      # Fail if any tool misses or invents a violation on the fixtures.
+      - run: "! grep -E 'missed|false alarm' bench.txt"

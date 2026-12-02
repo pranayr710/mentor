@@ -1,0 +1,7 @@
+components:
+  controller: ["src/controllers/**"]
+  service: ["src/services/**"]
+  repository: ["src/repo/**"]
+allow:
+  controller: [service]
+  service: [repository]

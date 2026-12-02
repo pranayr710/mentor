@@ -30,7 +30,8 @@
     "verify:fleet": "node scripts/verify-fleet.mjs",
     "check:docs": "node scripts/check_docs.mjs",
     "mcp": "node scripts/start-mcp.mjs",
-    "mentor": "node sentinel/dist/modules/structure/cli.js"
+    "mentor": "node sentinel/dist/modules/structure/cli.js",
+    "bench:structure": "node scripts/structure-bench/run.mjs"
   },
   "author": "Team COMMAND",
   "license": "UNLICENSED"

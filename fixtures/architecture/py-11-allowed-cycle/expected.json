@@ -1,0 +1,11 @@
+{
+  "description": "Two components that may import each other still form a cycle.",
+  "language": "python",
+  "violations": [],
+  "cycles": [
+    [
+      "a",
+      "b"
+    ]
+  ]
+}

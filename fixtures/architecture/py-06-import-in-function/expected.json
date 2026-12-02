@@ -1,0 +1,12 @@
+{
+  "description": "A lazy import inside a function is still a dependency.",
+  "language": "python",
+  "violations": [
+    {
+      "from": "app/controllers/orders.py",
+      "line": 4,
+      "to": "app/repo/db.py"
+    }
+  ],
+  "cycles": []
+}

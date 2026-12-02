@@ -1,0 +1,12 @@
+{
+  "description": "CommonJS require() in a .js file.",
+  "language": "typescript",
+  "violations": [
+    {
+      "from": "src/controllers/legacy.js",
+      "line": 2,
+      "to": "src/repo/orders.ts"
+    }
+  ],
+  "cycles": []
+}

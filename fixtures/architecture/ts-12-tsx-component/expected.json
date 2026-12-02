@@ -1,0 +1,12 @@
+{
+  "description": "A React view (.tsx) reaching past the service layer.",
+  "language": "typescript",
+  "violations": [
+    {
+      "from": "src/controllers/OrderView.tsx",
+      "line": 1,
+      "to": "src/repo/orders.ts"
+    }
+  ],
+  "cycles": []
+}
