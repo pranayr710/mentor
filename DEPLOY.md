@@ -16,7 +16,7 @@ hour"*). **Read the box below first** — the fastest path is Studio's Deploy bu
 > | **clean `git clone` → `install:all` → `verify`** | ✅ passes with nothing pre-installed — the judge's path |
 > | `npm run build` in `lumina/` | ✅ Next.js production build clean, 6 routes |
 > | `prompts/get debugging_tutor` | ✅ **fixed** — every `@Prompt` returned the wrong shape and had never worked |
-> | **built** server over stdio, via `npm run mcp` | ✅ `initialize` → **`mentor 1.0.0`**; `tools/list` → **13 tools** (this row was recorded on the single server, before the three-way split; today the servers serve 8 / 6 / 9) |
+> | **built** server over stdio, via `npm run mcp` | ✅ `initialize` → **`mentor 1.0.0`**; `tools/list` → **13 tools** (this row was recorded on the single server, before the three-way split; today the servers serve 8 / 7 / 9) |
 > | `npm run walk` | ✅ the nine-turn student journey asserted over real MCP |
 > | `explain_drift` on the built artifact | ✅ origin `tax @ build/pricing.js:12`, confidence **0.91**, `fix_withheld: true` |
 > | `resources/list` | ✅ advertises **only** `causal-timeline` (+ health, examples) — `mission-trace` removed |
@@ -345,7 +345,7 @@ automatically redeploy."*
 | | Service URL | Surface |
 |---|---|---|
 | **MCP-1** roster | `https://roster-6a654317-the-localhosts-amrita-university-coimbatore.app.nitrocloud.ai` | 8 tools |
-| **MCP-2** sentinel | `https://mentor-6a64f852-the-localhosts-amrita-university-coimbatore.app.nitrocloud.ai` | 3 tools as deployed; the code now serves 6 (`open_session`, `build_event`, `build_verdict` were added) and needs a redeploy |
+| **MCP-2** sentinel | `https://mentor-6a64f852-the-localhosts-amrita-university-coimbatore.app.nitrocloud.ai` | 3 tools as deployed; the code now serves 7 (`open_session`, `build_event`, `build_verdict` and `check_architecture` were added) and needs a redeploy |
 | **MCP-3** profile | `https://profile-6a65408b-the-localhosts-amrita-university-coimbatore.app.nitrocloud.ai` | 9 tools |
 
 > ⚠️ **The peers are not wired yet.** All three pass every surface check while

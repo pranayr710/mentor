@@ -7,7 +7,7 @@
 > from its own mirror repo. The *ideas* below are all still accurate; some **file paths
 > and module names are not**, because the code moved. Where the two disagree, the code
 > and `GAPS.md` win. §12 (tools and code map) has been rewritten for the three servers.
-> Tests today: **117 = 36 (mcp-roster) + 63 (sentinel) + 18 (mcp-profile)**, plus the
+> Tests today: **133 = 36 (mcp-roster) + 79 (sentinel) + 18 (mcp-profile)**, plus the
 > 26-check end-to-end walk across all three (`npm run verify`).
 
 > **One line:** *"You didn't just write the bug. You designed it."*
@@ -35,7 +35,7 @@ appears; there's a full [glossary](#15-glossary) at the end.
 9. [Under the hood #2: the drift algorithm, traced on the real bug](#9-under-the-hood-2-the-drift-algorithm-traced-on-the-real-bug)
 10. [Under the hood #3: the two confidence systems](#10-under-the-hood-3-the-two-confidence-systems)
 11. [Under the hood #4: the flashcard gate](#11-under-the-hood-4-the-flashcard-gate)
-12. [The 23 tools across three servers, and the code map](#12-the-23-tools-across-three-servers-and-the-code-map)
+12. [The 24 tools across three servers, and the code map](#12-the-24-tools-across-three-servers-and-the-code-map)
 13. [The two demo projects](#13-the-two-demo-projects)
 14. [Install, run, deploy](#14-install-run-deploy)
 15. [Glossary](#15-glossary)
@@ -553,7 +553,7 @@ place to keep it.)
 
 ---
 
-## 12. The 23 tools across three servers, and the code map
+## 12. The 24 tools across three servers, and the code map
 
 MENTOR is three MCP servers, one per stage of the loop. In MCP the tool list *is* the
 interface, so each server exposes only its own stage, and the one that holds flashcard
@@ -571,13 +571,14 @@ answers (MCP-3) is a separate process from everything else.
 | `checkpoint_spec` | Your brief plus your own design → ordered checkpoint gates and a definition of done, handed to MCP-2. |
 | `roster_status` | What this service is and which peers it can reach. |
 
-### MCP-2 · sentinel (`sentinel/`, 6 tools): verification, drift, refusal
+### MCP-2 · sentinel (`sentinel/`, 7 tools): verification, drift, structure, refusal
 | Tool | Does |
 |---|---|
 | `open_session` | Start verifying a student against the spec from MCP-1; refuses a plan that does not match the spec's digest. |
 | `build_event` | Record what the student built or ran, one event or a batch; out-of-order work is recorded, never blocked. |
 | `build_verdict` | Grade the session into a `mentor.verdict/v1` and, when `PROFILE_URL` is set, file it with MCP-3. |
 | `explain_drift` | **The headline.** Runs §9 and renders the `causal-timeline` widget with its confidence. |
+| `check_architecture` | Compares the code's import graph with the design: every import that crosses a boundary the plan does not allow, at its file:line, and any cycle between components. |
 | `withhold_fix` | Explains *why* it will not write the fix: a visible tool call, not just prose. |
 | `mentor_status` | Orientation: what MENTOR needs and which demo is bundled. |
 
@@ -604,12 +605,13 @@ from the brief to the earned flashcard, on both demo projects (26 checks).
 mcp-roster/                     MCP-1 — catalog, briefs, lessons, scope, checkpoint spec (36 tests)
 └── src/catalog/                catalog.ts · brief.ts · spec.ts · lesson.ts · fixtures.*.ts
 
-sentinel/                       MCP-2 — verification, drift, refusal (63 tests)
+sentinel/                       MCP-2 — verification, drift, structure, refusal (79 tests)
 └── src/
     ├── core/                   the engine: engine.ts (lifecycle, §8), adapter.ts, confidence.ts (§10b)
     ├── modules/
     │   ├── verify/             session.ts · verify.ts (gates) · verdict.ts · verify.module.ts (open_session, build_event, build_verdict)
     │   ├── mentor/             drift.ts (§9) · build.ts · mentor.adapter.ts · mentor.module.ts (explain_drift, withhold_fix, mentor_status)
+    │   ├── structure/          import graph (tree-sitter) · rules · check · cli.ts (the `mentor` CLI) · check_architecture
     │   └── aegis/              trust guard used by the engine; its tools are not registered
     ├── shared/                 contracts.ts (the JSON schemas) · plan.ts · peer.ts · identity.ts
     ├── widgets/                the causal-timeline UI (React/Next.js)
@@ -647,7 +649,7 @@ Origin: `pricing.js:12`, confidence **0.91** (§10).
 > 🟢 **One test fails on purpose.** The broken build *is* the demo — MENTOR has nothing to explain
 > if it's green. `npm run fixture:check` asserts the failure is still exactly where it should be
 > and **fails loudly if someone "fixes" it.** The project's *own* suites are separate and pass:
-> **117/117** across the three servers.
+> **133/133** across the three servers.
 
 ### `fixtures/safety-gear/` — vision system, CV role
 The same loop, different shape: **three** owned components (not four), a boundary component the
@@ -668,9 +670,9 @@ exist yet, vs. computing from a stale value), and an **`observed`** history inst
 git clone <this-repo>
 cd mentor
 npm run install:all      # deps for the three servers and lumina/
-npm run verify           # build + 117 tests + fixture guard + 26-check walk + doc check
+npm run verify           # build + 133 tests + fixture guard + 26-check walk + doc check
 ```
-`npm run verify` ends with **117/117 pass**, the fixture guard's `ok` lines and `ALL CHECKS PASSED`
+`npm run verify` ends with **133/133 pass**, the fixture guard's `ok` lines and `ALL CHECKS PASSED`
 from the walk. It needs **only
 Node** — no Python, no network, no key.
 
@@ -710,9 +712,9 @@ changes nothing. MENTOR serves no static user-supplied paths, so the advisory do
 ### State of things
 | | |
 |---|---|
-| All 23 tools across three servers, all 5 artifacts, both demos | ✅ built + tested, end to end over MCP |
+| All 24 tools across three servers, all 5 artifacts, both demos | ✅ built + tested, end to end over MCP |
 | Causal-timeline widget · refusal (enforced) · flashcard gate | ✅ built |
-| 117/117 tests + 26-check walk, offline, no key, no model | ✅ |
+| 133/133 tests + 26-check walk, offline, no key, no model | ✅ |
 | Deployed to NitroStack Cloud | ✅ three servers, 2026-07-26 (`DEPLOY.md` §5b); MCP-2's session tools need a redeploy |
 | ≤3-min demo video | ⬜ (script ready) |
 | n=5 evidence study (Research points) | ⬜ protocol ready in `STUDY.md`, not yet run |

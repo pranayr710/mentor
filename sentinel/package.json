@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "MENTOR — shows a student when their build stopped matching their design, and refuses to write the fix",
+  "description": "MENTOR \u2014 shows a student when their build stopped matching their design, and refuses to write the fix",
   "scripts": {
     "dev": "nitrostack-cli dev",
     "build": "nitrostack-cli build",
@@ -31,5 +31,8 @@
   "author": "Team COMMAND",
   "nitrostack": {
     "skillsVersion": "1.0.0"
+  },
+  "bin": {
+    "mentor": "dist/modules/structure/cli.js"
   }
 }

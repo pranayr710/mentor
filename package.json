@@ -29,7 +29,8 @@
     "walk": "node scripts/walk-mcp.mjs",
     "verify:fleet": "node scripts/verify-fleet.mjs",
     "check:docs": "node scripts/check_docs.mjs",
-    "mcp": "node scripts/start-mcp.mjs"
+    "mcp": "node scripts/start-mcp.mjs",
+    "mentor": "node sentinel/dist/modules/structure/cli.js"
   },
   "author": "Team COMMAND",
   "license": "UNLICENSED"

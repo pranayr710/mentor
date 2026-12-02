@@ -86,7 +86,7 @@ its own.
 > fixture is green. `npm run fixture:check` asserts the failure is still exactly where it
 > should be (`pricing.test.js:40`, `80 !== 72`) and **fails loudly if someone "fixes" it.**
 >
-> The project's own test suites are **117/117 passing** across the three servers — `npm test`. Those are separate: run
+> The project's own test suites are **133/133 passing** across the three servers — `npm test`. Those are separate: run
 > `npm test` to judge the code, `npm run fixture:test` to see the student's bug.
 
 ---
@@ -115,7 +115,7 @@ summary. That tells you the state of things faster than anything else here.
 ```
 command-global/
 ├── mcp-roster/                MCP-1: roles, projects, briefs, lessons, scope check, checkpoint spec (36 tests)
-├── sentinel/                  MCP-2: verification sessions, drift, the refusal (63 tests)
+├── sentinel/                  MCP-2: verification sessions, drift, structure check, the refusal (79 tests)
 │   ├── src/modules/verify/       open_session, build_event, build_verdict
 │   └── src/modules/mentor/       explain_drift, withhold_fix, mentor_status
 ├── mcp-profile/               MCP-3: the student record and the flashcard gate (18 tests)
@@ -148,7 +148,7 @@ history — the platform arrives at `1e4067a` as a consolidation of earlier work
 `b0531b6`.
 
 **Four of those five commanders were set aside rather than deleted.** They now live in
-`reference/platform/`, outside every build, so they are no longer compiled or tested. All 23
+`reference/platform/`, outside every build, so they are no longer compiled or tested. All 24
 tools the three servers offer are MENTOR's loop. The reason for cutting them
 is not tidiness: `self_heal` runs on the *same* pricing service and the *same*
 tax-before-discount bug as MENTOR's fixture, and its description offers to patch, prove and
@@ -201,7 +201,7 @@ npm run verify           # sentinel build + 128 tests + the fixture guard
 ```
 
 `npm run verify` is the one command that tells you the repo is healthy. It should end with
-117 tests passing (36 roster, 63 sentinel, 18 profile), the fixture guard's `ok` lines,
+133 tests passing (36 roster, 79 sentinel, 18 profile), the fixture guard's `ok` lines,
 `ALL CHECKS PASSED` from the walk, and the doc check. **It needs only Node** — no Python,
 no network, no key.
 
@@ -237,7 +237,7 @@ the Python reference's connectors. `.env` is gitignored and no secrets are commi
 
 ```bash
 npm run sentinel:dev     # then open the sentinel/ folder in NitroStudio
-npm test                 # 117 tests across the three servers, offline — no API key, no network, no model
+npm test                 # 133 tests across the three servers, offline — no API key, no network, no model
 ```
 
 Point NitroStudio at the **`sentinel/` subfolder**, not the repo root — Studio validates a
@@ -316,7 +316,7 @@ working human-approval UI.
 | ⑤ drift → ⑥ flashcard | ✅ built + tested — answer absent from the payload until earned |
 | **`causal-timeline` widget** | ✅ **built** — renders the drift, withholds the fix |
 | The two demo projects, all inputs | ✅ complete, verified, and guarded |
-| Whole suite | ✅ **117/117** across three servers + a 26-check end-to-end walk, offline, no API key, no model |
+| Whole suite | ✅ **133/133** across three servers + a 26-check end-to-end walk, offline, no API key, no model |
 | Docs agree with the code | ✅ guarded — `npm run check:docs` reads the live tool list |
 | Student work survives the chat | ✅ REGISTRAR — identity + storage, **no `save` verb added** — Gap 16 |
 | Durable storage on the deployed service | ⬜ NitroCloud is Node 20; `node:sqlite` needs 22.5, so live progress is per-restart **and says so** |

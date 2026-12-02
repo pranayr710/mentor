@@ -99,8 +99,8 @@ node scripts/tools-of.mjs mcp-profile
 
 - [ ] **roster** `mentor-roster 1.0.0`, **8 tools**: `sign_in`, `list_roles`, `projects_for_role`,
       `open_brief`, `open_lesson`, `roster_status`, `check_scope`, `checkpoint_spec`
-- [ ] **sentinel** `mentor 1.0.0`, **6 tools**: `explain_drift`, `withhold_fix`, `mentor_status`,
-      `open_session`, `build_event`, `build_verdict`
+- [ ] **sentinel** `mentor 1.0.0`, **7 tools**: `explain_drift`, `withhold_fix`, `mentor_status`,
+      `open_session`, `build_event`, `build_verdict`, `check_architecture`
 - [ ] **profile** `mentor-profile 1.0.0`, **9 tools**: `open_profile`, `read_profile`,
       `note_role_choice`, `record_verdict`, `class_progress`, `profile_status`, `flashcard`,
       `review_flashcard`, `due_cards`
