@@ -1,5 +1,6 @@
 import { McpApp, Module, ConfigModule } from '@nitrostack/core';
 import { MentorModule } from './modules/mentor/mentor.module.js';
+import { VerifyModule } from './modules/verify/verify.module.js';
 import { SystemHealthCheck } from './health/system.health.js';
 
 // ── MCP-2 of three. One stage of the loop, not the whole of it ────────────────
@@ -90,7 +91,8 @@ import { SystemHealthCheck } from './health/system.health.js';
     'You did not just write the bug; you designed it.',
   imports: [
     ConfigModule.forRoot(),
-    MentorModule
+    MentorModule,
+    VerifyModule
   ],
   providers: [
     // Health Checks

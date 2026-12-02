@@ -34,6 +34,7 @@
  * memory leak with a nice name.
  */
 
+import { randomUUID } from 'node:crypto';
 import { parseBuildEvent, type BuildEvent, type CheckpointSpec } from '../../shared/contracts.js';
 import type { Plan } from '../../shared/plan.js';
 
@@ -77,7 +78,10 @@ let counter = 0;
  */
 function nextId(project: string, role: string): string {
   counter += 1;
-  return `s-${project}-${role}-${counter}`;
+  // The random part makes ids unguessable: build_event and build_verdict act on the
+  // session id a caller presents, so a sequential id would let anyone write into, or
+  // read the verdict of, another student's session by counting.
+  return `s-${project}-${role}-${counter}-${randomUUID().slice(0, 8)}`;
 }
 
 export function openSession(input: {
