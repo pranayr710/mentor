@@ -26,9 +26,7 @@
     "install:all": "npm --prefix mcp-roster install && npm --prefix sentinel install && npm --prefix mcp-profile install && npm run lumina:install",
     "verify": "npm test && npm run fixture:check && npm run walk && npm run check:docs",
     "verify:all": "npm run verify && npm run fixture:plan",
-    "probe": "node scripts/probe-mcp.mjs",
     "walk": "node scripts/walk-mcp.mjs",
-    "verify:live": "node scripts/verify-deployed.mjs",
     "verify:fleet": "node scripts/verify-fleet.mjs",
     "check:docs": "node scripts/check_docs.mjs",
     "mcp": "node scripts/start-mcp.mjs"

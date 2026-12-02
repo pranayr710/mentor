@@ -4,6 +4,9 @@
  *
  *   npm run walk
  *
+ * Two projects: pricing (four owned components, a stale-value bug) and safety-gear
+ * (three owned plus a boundary box, an alert built before its condition existed).
+ *
  * roster (MCP-1)   open_brief → check_scope → checkpoint_spec
  * sentinel (MCP-2) open_session → build_event … → build_verdict, withhold_fix
  * profile (MCP-3)  record_verdict → flashcard (withheld while red, earned when green)
@@ -34,7 +37,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const APPS = { roster: 'mcp-roster', sentinel: 'sentinel', profile: 'mcp-profile' };
@@ -249,6 +252,39 @@ try {
   check(!JSON.stringify(notExplained).includes(ANSWER), 'still withheld until I have tried to say it in my own words');
   const earned = await profile.call('flashcard', { project: 'pricing', role: 'backend', test_output: GREEN_OUTPUT, student, explained_in_own_words: true });
   check(JSON.stringify(earned).includes(ANSWER), 'earned: green tests, a complete verdict, and my own explanation release the answer');
+
+  // ── the second demo: a different shape and a different class of bug ──────────
+  // Three owned components plus a boundary box (camera feed, owned by platform), and
+  // a bug of acting on a condition that does not exist yet. Run end to end so a
+  // pricing-shaped assumption anywhere in the loop would show up here.
+  turn(10, '(second project) I am the CV engineer on safety-gear.');
+  const safetyPlan = JSON.parse(readFileSync(join(ROOT, 'fixtures', 'safety-gear', 'plan.lumina.json'), 'utf8'));
+  const cvBrief = await roster.call('open_brief', { project: 'safety-gear', role: 'cv', handle: HANDLE });
+  const cvOwns = (cvBrief.you_own ?? []).map((o) => (typeof o === 'string' ? o : o.component));
+  check(['detect person', 'check helmet', 'alert'].every((c) => cvOwns.includes(c)) && !cvOwns.includes('camera feed'),
+    'cv owns detect person, check helmet and alert; the camera feed is given, not owned');
+  const cvScope = await roster.call('check_scope', { project: 'safety-gear', role: 'cv', plan: safetyPlan });
+  check(cvScope.in_scope === true && JSON.stringify(cvScope.boundary) === '["camera feed"]', 'drawing the camera feed is a correct boundary, not a scope error');
+  const cvSpec = (await roster.call('checkpoint_spec', { project: 'safety-gear', role: 'cv', plan: safetyPlan, handle: HANDLE, hand_off: false })).spec;
+  const cvSession = await sentinel.call('open_session', { spec: cvSpec, plan: safetyPlan });
+  // The fixture's own build history, replayed as the events a client would have streamed.
+  await sentinel.call('build_event', {
+    session: cvSession.session,
+    events: [
+      event('component_built', { component: 'detect person', file: 'detect.py', line: 14, source: 'observed' }),
+      event('component_built', { component: 'alert', file: 'alert.py', line: 9, source: 'observed' }),
+      event('component_built', { component: 'check helmet', file: 'detect.py', line: 31, source: 'observed' }),
+      event('test_run', { outcome: 'fail', file: 'test_safety.py', line: 22 }),
+    ],
+  });
+  const cvVerdict = (await sentinel.call('build_verdict', { session: cvSession.session })).verdict;
+  check(cvVerdict?.drift?.origin?.component === 'alert' && cvVerdict.drift.origin.file === 'alert.py' && cvVerdict.drift.origin.line === 9,
+    'the drift is located where the alert was built before the helmet check existed', `${cvVerdict?.drift?.origin?.file}:${cvVerdict?.drift?.origin?.line}`);
+  check(cvVerdict?.drift?.origin?.shouldFollow === 'check helmet', 'it names what the alert should have followed');
+  // 0.97 rather than the 0.91 of pricing's hand-authored fixture history: these events
+  // were watched as they happened, so provenance scores 0.8 instead of 0.4.
+  check(cvVerdict?.provenance === 'observed' && cvVerdict.drift.confidence === 0.97,
+    'a watched history is scored as observed, confidence 0.97', `${cvVerdict?.provenance}, ${cvVerdict?.drift?.confidence}`);
 
   console.log(`\n${failures === 0 ? G('ALL CHECKS PASSED') : R(failures + ' CHECK(S) FAILED')}`);
   process.exitCode = failures === 0 ? 0 : 1;
