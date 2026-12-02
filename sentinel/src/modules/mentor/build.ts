@@ -60,7 +60,7 @@ export interface Build {
    *
    * - `git` — derived from real commits. Nobody's memory is involved.
    * - `observed` — recorded by the checkpoint tracker as the work happened
-   *   (`learn/checkpoints.ts`). The sequence was witnessed, but the student is
+   *   (`verify/verify.ts`, fed by build_event). The sequence was witnessed, but the student is
    *   the one who said "done" each time, so it is self-reported rather than
    *   anchored to an artifact.
    * - `authored` — written afterwards by hand. A claim about the past.

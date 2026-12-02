@@ -4,7 +4,7 @@
 > type in plain English, and a real model decides which tools to call.
 >
 > That distinction matters more than it sounds. In an MCP app **the tool list is the
-> interface**: a model reads ten descriptions and picks. `npm run probe` calls the tools in
+> interface**: a model reads the tool descriptions and picks. `npm run walk` calls the tools in
 > the right order by construction, so it can never tell you whether a model *would*. This is
 > the only way to find that out.
 >
@@ -28,7 +28,6 @@ npm run walk
 
 That asserts all nine turns below over real MCP and exits non-zero on a regression, so
 anything you hit by hand afterwards is a *model* problem rather than a server problem.
-`npm run probe` prints the same journey for reading instead of asserting.
 
 > **Node version.** The official NitroStack video pins **20.18.1**; this machine is on
 > **v22.19.0** and everything builds and passes. Newer is normally fine — but if a *deploy*

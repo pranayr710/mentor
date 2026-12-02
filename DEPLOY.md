@@ -16,7 +16,7 @@ hour"*). **Read the box below first** — the fastest path is Studio's Deploy bu
 > | **clean `git clone` → `install:all` → `verify`** | ✅ passes with nothing pre-installed — the judge's path |
 > | `npm run build` in `lumina/` | ✅ Next.js production build clean, 6 routes |
 > | `prompts/get debugging_tutor` | ✅ **fixed** — every `@Prompt` returned the wrong shape and had never worked |
-> | **built** server over stdio, via `npm run mcp` | ✅ `initialize` → **`mentor 1.0.0`**; `tools/list` → **13 tools**, the six stages of the loop |
+> | **built** server over stdio, via `npm run mcp` | ✅ `initialize` → **`mentor 1.0.0`**; `tools/list` → **13 tools** (this row was recorded on the single server, before the three-way split; today the servers serve 8 / 6 / 9) |
 > | `npm run walk` | ✅ the nine-turn student journey asserted over real MCP |
 > | `explain_drift` on the built artifact | ✅ origin `tax @ build/pricing.js:12`, confidence **0.91**, `fix_withheld: true` |
 > | `resources/list` | ✅ advertises **only** `causal-timeline` (+ health, examples) — `mission-trace` removed |
@@ -127,8 +127,8 @@ From the monorepo root, `npm run sentinel:build` and `npm test` do the same thin
 > `npx tsx src/index.ts`. `tsx` was *not* in `package.json`, so `npx` had to fetch it at
 > launch — which fails on a flaky network or a locked npm cache (seen here: `EPERM` on
 > cache cleanup, server never started, no output). It is now a `devDependency`, so the
-> launch is deterministic and offline. **Verified:** `npx tsx src/index.ts` serves
-> `initialize` as `mentor 1.0.0` and returns **13 tools** — `browse_catalog`, `open_brief`,
+> launch is deterministic and offline. **Verified (before the split, when this was one server):** `npx tsx src/index.ts` served
+> `initialize` as `mentor 1.0.0` and returned **13 tools** — `browse_catalog`, `open_brief`,
 > `check_scope`, `checkpoints`, `record_progress`, `is_it_done`, `explain_drift`,
 > `withhold_fix`, `flashcard`, `mentor_status`. Those are the six stages of one loop
 > (`GAPS.md` Gap 12).
@@ -232,7 +232,7 @@ npm run build                  → Installing widget dependencies...  ✓
                                  Bundling widgets...  ✓ (2 widgets)
                                  Compiling TypeScript...  ✓
                                  Build Complete (48.5s)   exit 0
-node dist/index.js             → mentor 1.0.0, 13 tools
+node dist/index.js             → mentor 1.0.0, 13 tools   (log from before the split, when it was one server)
 ```
 
 **`nitrostack-cli build` installs the widget dependencies itself**, so a plain
@@ -280,7 +280,7 @@ automatically redeploy."*
 > |---|---|
 > | `npm install` | ✅ 330 packages — **including `src/widgets/node_modules`**, so the nested widget deps need no separate step |
 > | `npm run build` | ✅ 5.7s — `src/widgets/out/` (2 widgets) + `dist` |
-> | `node dist/index.js` over stdio | ✅ `mentor 1.0.0`, **13 tools** |
+> | `node dist/index.js` over stdio | ✅ `mentor 1.0.0`, **13 tools** (recorded before the split, when this was one server) |
 >
 > The cwd trap that `scripts/start-mcp.mjs` exists to work around does **not** affect a
 > deployment: the platform runs the app from its own project root, which is the condition the
@@ -345,7 +345,7 @@ automatically redeploy."*
 | | Service URL | Surface |
 |---|---|---|
 | **MCP-1** roster | `https://roster-6a654317-the-localhosts-amrita-university-coimbatore.app.nitrocloud.ai` | 8 tools |
-| **MCP-2** sentinel | `https://mentor-6a64f852-the-localhosts-amrita-university-coimbatore.app.nitrocloud.ai` | 3 tools |
+| **MCP-2** sentinel | `https://mentor-6a64f852-the-localhosts-amrita-university-coimbatore.app.nitrocloud.ai` | 3 tools as deployed; the code now serves 6 (`open_session`, `build_event`, `build_verdict` were added) and needs a redeploy |
 | **MCP-3** profile | `https://profile-6a65408b-the-localhosts-amrita-university-coimbatore.app.nitrocloud.ai` | 9 tools |
 
 > ⚠️ **The peers are not wired yet.** All three pass every surface check while
@@ -361,10 +361,10 @@ Deployed by path C from the `nitrostacklh/mentor-mcp` mirror. Re-check it any ti
 every redeploy, and once immediately before the demo:
 
 ```bash
-npm run verify:live -- https://mentor-6a64f852-the-localhosts-amrita-university-coimbatore.app.nitrocloud.ai
+npm run verify:fleet -- <roster-url> <sentinel-url> <profile-url>
 ```
 
-**21/21 against the live service**: `mentor 1.0.0` · exactly 13 tools, all six stages, nothing
+**21/21 against the live service** (this was the single server, before the split): `mentor 1.0.0` · exactly 13 tools, all six stages, nothing
 extra · **no tool that can modify a student's build** · `causal-timeline` served and
 `mission-trace` not · `explain_drift` → `tax @ build/pricing.js:12`, confidence **0.91**,
 `fix_withheld` · catalog and brief bundled · **the flashcard's answer appears nowhere in a
@@ -477,8 +477,8 @@ not plan a loop.
 Record this one. It is the Education & Research submission; §7b is the platform demo, now
 the backup and the "it also runs five other domains" beat.
 
-> **Rehearse it with `npm run probe` first.** That command walks all six stages over real
-> MCP and prints each artifact, so you can time the beats and confirm every number below
+> **Rehearse it with `npm run walk` first.** That command walks all six stages over real
+> MCP across the three servers and asserts each beat, so you can confirm every number below
 > before you point a camera at Studio.
 
 **The three minutes are tight. Beats 4 and 6 are the ones nobody else can show — protect
@@ -515,8 +515,8 @@ those two and cut anything else if the clock runs out.**
 `fixtures/safety-gear/` runs the identical loop with three owned components instead of four,
 a different bug (alerting on a condition that did not exist yet), and a **tracked** build
 history rather than an authored one — which scores **0.97** against pricing's 0.91 on the
-same formula, because the evidence was observed rather than remembered. `npm run probe`
-demonstrates it in about fifteen seconds.
+same formula, because the evidence was observed rather than remembered. `npm run walk`
+demonstrates it (its last five checks).
 
 ## 7b. Demo script — the platform (backup only, and **not runnable as shipped**)
 

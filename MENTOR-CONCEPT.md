@@ -272,7 +272,7 @@ in this order, and do not lead with the third.
    components instead of four, a boundary component the student draws but does not own, a
    different class of bug (acting on a condition that does not exist yet, rather than
    computing from a stale base), and a tracked rather than hand-authored history.
-   `npm run walk` and `npm run probe` execute it in front of the judge.
+   `npm run walk` executes it over real MCP, across all three servers.
 
    This is the generalization claim that matters here, because it is the one an education
    judge actually cares about: *does this work on more than one kind of student project?*
@@ -288,8 +288,8 @@ in this order, and do not lead with the third.
    (`ARCHITECTURE.md` §7). One lifecycle, six skins.
 
    > ⚠️ **Be honest about the strength of claim 3, and consider not making it.** The
-   > submission deploys **13 tools, all of them MENTOR's loop**. The other four adapters ship
-   > unregistered, because one of them (`self_heal`) offers to autonomously patch the exact
+   > submission deploys **23 tools across three servers, all of them MENTOR's loop**. The other
+   > four adapters live in `reference/platform/`, outside the build and unregistered, because one of them (`self_heal`) offers to autonomously patch the exact
    > bug MENTOR refuses to patch (`GAPS.md` Gap 11). So the evidence a judge can *see* is a
    > passing test suite and an adapter table on a slide — not a running system.
    >

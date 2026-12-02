@@ -27,8 +27,8 @@ worked, and the *handoffs between them did not exist in code*: role-scoping was 
 in a README that nothing could read, nothing turned a design into a work plan, nothing
 produced a build history except a human writing one, and there was no artifact at the end of
 the loop at all. Four of the five handoffs are new; the fifth is no longer hand-authored.
-Every one is a versioned JSON document with tests, and `npm run probe` now walks all six
-stages over real MCP.
+Every one is a versioned JSON document with tests, and `npm run walk` asserts all six
+stages over real MCP across the three servers.
 
 That also settles **Gap 5**: a tracked checkpoint log *is* a build history, so pricing's 0.91
 is the floor rather than the ceiling — `safety-gear` scores **0.97** on evidence that was
@@ -42,7 +42,7 @@ the lesson panels, is now the only stage of the loop with nothing behind it** (G
 | # | Gap | Severity | Who unblocks it |
 |---|---|---|---|
 | 1 | Deploy to NitroCloud + connect a client | 🟠 **do this next** | you, ~30 min |
-| 16 | **The three-MCP split left `main` broken** — sentinel did not compile; 58 tests deleted, never ported | 🔴 **read this first** | partly fixed below |
+| 16 | ~~The three-MCP split left `main` broken~~ | ✅ **closed 2026-12-02** — tests restored (117), verify tools registered, `npm run verify` green | done |
 | 13 | ~~Layer 2 (lesson panels)~~ | ✅ **built** — `mentor.lesson/v1`, 5 lessons, 14 tests | widget still open |
 | 7 | Evidence study (n=5) not run — **protocol ready** in `STUDY.md` | 🟡 free points, Research track | ~2h with classmates |
 | 8 | Open `[[placeholders]]` incl. product name | 🟡 submission hygiene | you |
@@ -64,7 +64,19 @@ found Gap 15. **Gap 1 is still the critical path** — the code exists and isn't
 
 ---
 
-## Gap 16 — 🔴 The three-MCP split left `main` broken, and the test count is not what this file says
+## Gap 16 — ✅ CLOSED (2026-12-02) — the three-MCP split left `main` broken
+
+> **Resolved.** Every item below is now fixed; the original finding is kept underneath as the record.
+>
+> | | Now |
+> |---|---|
+> | Tests | **117** = 36 `mcp-roster` + 63 `sentinel` + 18 `mcp-profile`. The 58 deleted cases were ported to the modules that replaced them (catalog, brief, scope, checkpoint spec, flashcard gate, identity, store); `verify/` gained its own suite. |
+> | `verify/` | registered as `VerifyModule`: `open_session`, `build_event`, `build_verdict`. Without these, stages 4-6 of the loop were unreachable over MCP, because MCP-1 hands its spec to `open_session` and MCP-3 only issues a card for a `build_verdict`. |
+> | Session ids | were a plain counter; now end in a random suffix, so one student cannot write into another's session by guessing. |
+> | `npm run verify` | green: tests, `fixture:check` (now calling `embed_fixtures.mjs`; `check_fixture.mjs` looks for `fixtures.demo.js` again, so its embedded-copy check runs instead of being skipped), the rewritten three-server `walk` (26 checks, both demo projects) and `check:docs` (now checks each server's tool count). |
+> | Removed | `embed_learn_fixtures.mjs`, and the single-server `probe-mcp.mjs` and `verify-deployed.mjs`, which called tools that moved; `walk` and `verify:fleet` replace them. |
+
+**Original finding:**
 
 **Found 2026-07-26, by running the suite rather than reading about it.** PR #1
 (`three-mcp-architecture`, merge `aab534d`) moved `learn/` and `registrar/` out of `sentinel/`

@@ -118,12 +118,13 @@ before classifying the error, notifying before confirming the state change descr
 ## Run it
 
 ```bash
-npm run probe
+npm run walk
 ```
 
-Walks all six stages against this project over real MCP and prints each one. The
-`safety-gear` tests in `sentinel/src/modules/learn/learn.test.ts` assert every number
-on this page, including `expectedDrift` in `build.history.json`.
+Its last five checks run this project end to end over real MCP: the brief, the camera
+feed as a correct boundary, and the drift located at `alert.py:9` with confidence 0.97 from
+the observed history. The scope rules are also unit-tested in
+`mcp-roster/src/catalog/catalog.test.ts`.
 
 > **There is no `build/` directory here, and that is intentional.** `pricing/` ships
 > runnable source because `fixture:check` asserts the failure is real. This project's

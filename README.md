@@ -34,14 +34,19 @@ file you can print.
 ⑥  flashcard          the concept, released only once YOU made the tests pass
 ```
 
+MENTOR is three MCP servers, one per stage group, so the service that holds flashcard answers
+is a separate process from everything a student talks to first.
+
 | Stage | Lives in | Does |
 |---|---|---|
-| **⓪ Identity** | **`sentinel/src/modules/registrar/`** — REGISTRAR | who is asking, and whether their progress is being kept. Anonymous is a supported state, so a judge with no account still gets the whole loop |
-| **① Path · ② Role** | **`sentinel/src/modules/learn/`** — ROSTER | a curated catalog of exemplary projects, then the **role-scoped brief**: the components you own, the ones another role hands you, and the ones that are explicitly not your job |
-| 2 · Lesson | *roadmap* | the concept as interactive panels, not documentation |
-| **③ Design** | **`lumina/`** | the student draws components + data flow, then exports `lumina.plan/v1` — **the machine-readable record of intent, and the thing no comparable tool has** |
-| **④ Checkpoints** | **`sentinel/src/modules/learn/`** — COACH | checks the design covers your slice, derives checkpoints **from your own plan**, records what you finish, and judges done-ness |
-| **⑤ Drift · ⑥ Card** | **`sentinel/src/modules/mentor/`** — MENTOR *(card logic in `learn/card.ts`)* | names the origin, states its confidence, stops — then issues the concept as a flashcard, once you fixed it yourself |
+| **⓪ Identity** | `shared/identity.ts` (in every server) · records in **`mcp-profile/`** (MCP-3) | who is asking, and whether their progress is being kept. Anonymous is a supported state, so someone with no account still gets the whole loop |
+| **① Path · ② Role** | **`mcp-roster/`** (MCP-1) | roles first, then the projects that contain that job, then the **role-scoped brief**: the components you own, the ones another role hands you, and the ones that are explicitly not your job |
+| 2 · Lesson | **`mcp-roster/`** (`open_lesson`) | the concept as panels to work through, not documentation |
+| **③ Design** | **`lumina/`** | the student draws components + data flow, then exports `lumina.plan/v1`: **the machine-readable record of intent** |
+| **④ Checkpoints** | **`mcp-roster/`** issues them · **`sentinel/src/modules/verify/`** (MCP-2) grades them | checks the design covers your slice, derives checkpoints **from your own plan**, then records what you build in a session and judges done-ness |
+| **⑤ Drift · ⑥ Card** | **`sentinel/src/modules/mentor/`** (MCP-2) · **`mcp-profile/src/cards/`** (MCP-3) | names the origin, states its confidence, stops; then MCP-3 issues the concept as a flashcard, once you fixed it yourself |
+
+`npm run walk` plays one student through all of it over real MCP, on both demo projects.
 
 **Two kinds of drift, not one.** `check_scope` catches designing the *wrong set* of
 components — someone else's job, or missing your own. `explain_drift` catches building
@@ -58,15 +63,14 @@ because a number was tuned.
 **The flashcard cannot become the fix.** Its answer is gated on the student's real test
 output, and while the tests are red the answer field is **absent from the response** —
 not present with a flag, because a field a model can read is a field it will read out.
-See [`card.ts`](sentinel/src/modules/learn/card.ts).
+See [`card.ts`](mcp-profile/src/cards/card.ts).
 
 ```bash
 npm run walk
 ```
 
 Asserts the nine turns a student actually takes, over real MCP, and exits non-zero on a
-regression. `npm run probe` prints the same journey for reading instead. Both are in
-`npm run verify`. Neither can tell you whether *a model* picks the right tool — that is
+regression. It is part of `npm run verify`. Neither can tell you whether *a model* picks the right tool — that is
 what [`WALKTHROUGH.md`](WALKTHROUGH.md) is for.
 
 **What deploys to NitroCloud is `sentinel/` — built entirely with the official NitroStack
@@ -82,7 +86,7 @@ its own.
 > fixture is green. `npm run fixture:check` asserts the failure is still exactly where it
 > should be (`pricing.test.js:40`, `80 !== 72`) and **fails loudly if someone "fixes" it.**
 >
-> The project's own test suite is **128/128 passing** — `npm test`. Those are separate: run
+> The project's own test suites are **117/117 passing** across the three servers — `npm test`. Those are separate: run
 > `npm test` to judge the code, `npm run fixture:test` to see the student's bug.
 
 ---
@@ -110,14 +114,19 @@ summary. That tells you the state of things faster than anything else here.
 
 ```
 command-global/
-├── sentinel/                  ⭐ the deliverable — TS NitroStack MCP app, 128/128 tests
-│   ├── src/modules/learn/        ROSTER + COACH — and card.ts, whose tool MENTOR exposes
-│   └── src/modules/mentor/       MENTOR: explain_drift, withhold_fix, flashcard
+├── mcp-roster/                MCP-1: roles, projects, briefs, lessons, scope check, checkpoint spec (36 tests)
+├── sentinel/                  MCP-2: verification sessions, drift, the refusal (63 tests)
+│   ├── src/modules/verify/       open_session, build_event, build_verdict
+│   └── src/modules/mentor/       explain_drift, withhold_fix, mentor_status
+├── mcp-profile/               MCP-3: the student record and the flashcard gate (18 tests)
+├── shared/                    the JSON contracts, synced into each server
+├── scripts/walk-mcp.mjs       the end-to-end journey over real MCP (26 checks)
 ├── lumina/                    stage ③ — the canvas the student designs in (Next.js + FastAPI)
 ├── fixtures/
 │   ├── catalog.json             the curated menu: 3 domains, 3 projects, 5 roles
 │   ├── pricing/                 demo project 1 — web service, backend role
 │   └── safety-gear/             demo project 2 — vision, CV role (proves it generalizes)
+├── reference/platform/        the earlier COMMAND platform modules, outside the build
 └── reference/python/          the original Python prototype (frozen, still useful)
 ```
 
@@ -138,8 +147,9 @@ from it.** `reference/python/docs/COMMAND_PLATFORM_PLAN.md` is the original plan
 history — the platform arrives at `1e4067a` as a consolidation of earlier work, MENTOR at
 `b0531b6`.
 
-**Four of those five commanders are still here, still tested, and deliberately unregistered.**
-The deployed server offers 13 tools and all 10 are MENTOR's loop. The reason for cutting them
+**Four of those five commanders were set aside rather than deleted.** They now live in
+`reference/platform/`, outside every build, so they are no longer compiled or tested. All 23
+tools the three servers offer are MENTOR's loop. The reason for cutting them
 is not tidiness: `self_heal` runs on the *same* pricing service and the *same*
 tax-before-discount bug as MENTOR's fixture, and its description offers to patch, prove and
 deploy the fix. Ask a model *"the pricing test is failing, help"* next to that tool and it
@@ -191,8 +201,9 @@ npm run verify           # sentinel build + 128 tests + the fixture guard
 ```
 
 `npm run verify` is the one command that tells you the repo is healthy. It should end with
-`128/128 pass` and four `ok` lines from the fixture guard. **It needs only Node** — no Python,
-no network, no key. Verified from a clean `git clone` on a machine with nothing installed.
+117 tests passing (36 roster, 63 sentinel, 18 profile), the fixture guard's `ok` lines,
+`ALL CHECKS PASSED` from the walk, and the doc check. **It needs only Node** — no Python,
+no network, no key.
 
 `npm run verify:all` additionally re-derives the fixture's plan through Lumina's exporter and
 proves the output is byte-stable. That one shells out to **Python**, which is why it is a
@@ -226,7 +237,7 @@ the Python reference's connectors. `.env` is gitignored and no secrets are commi
 
 ```bash
 npm run sentinel:dev     # then open the sentinel/ folder in NitroStudio
-npm test                 # 128/128, fully offline — no API key, no network, no model
+npm test                 # 117 tests across the three servers, offline — no API key, no network, no model
 ```
 
 Point NitroStudio at the **`sentinel/` subfolder**, not the repo root — Studio validates a
@@ -297,7 +308,7 @@ working human-approval UI.
 | | |
 |---|---|
 | Platform (5 commanders + coordinator + trust layer) | ✅ complete, ⚪ **unregistered on purpose** — `GAPS.md` Gap 11 |
-| **The loop, all six stages** | ✅ **built and bridged** — `npm run probe` walks it over real MCP |
+| **The loop, all six stages** | ✅ **built and bridged** — `npm run walk` asserts it across all three servers over real MCP (26 checks, both demo projects) |
 | ① catalog → ② role-scoped brief | ✅ built + tested — `mentor.catalog/v1`, `mentor.brief/v1` |
 | ② brief → ③ design (scope drift) | ✅ built + tested — `check_scope` |
 | ③ design → ④ checkpoints | ✅ built + tested — derived from the student's own plan |
@@ -305,12 +316,12 @@ working human-approval UI.
 | ⑤ drift → ⑥ flashcard | ✅ built + tested — answer absent from the payload until earned |
 | **`causal-timeline` widget** | ✅ **built** — renders the drift, withholds the fix |
 | The two demo projects, all inputs | ✅ complete, verified, and guarded |
-| Whole suite | ✅ **128/128**, offline, no API key, no model |
+| Whole suite | ✅ **117/117** across three servers + a 26-check end-to-end walk, offline, no API key, no model |
 | Docs agree with the code | ✅ guarded — `npm run check:docs` reads the live tool list |
 | Student work survives the chat | ✅ REGISTRAR — identity + storage, **no `save` verb added** — Gap 16 |
 | Durable storage on the deployed service | ⬜ NitroCloud is Node 20; `node:sqlite` needs 22.5, so live progress is per-restart **and says so** |
 | Auth exercised against a real token | ⬜ implemented + tested, no issuer configured yet — Gap 16 |
-| **Deployed to NitroCloud** | ✅ **LIVE and verified** — 16/16 over the wire, `npm run verify:live` |
+| **Deployed to NitroCloud** | ✅ **live** (three servers, 2026-07-26) — `npm run verify:fleet`; MCP-2's session tools need a redeploy |
 | Can a student really draw this in Lumina? | ✅ **yes** — real `component` node, verified in-browser end to end |
 | Layer 2 · the lesson panels | ⬜ roadmap — the one stage of the loop still missing |
 | Evidence study (n=5) | ⬜ **not run** — protocol ready in [`STUDY.md`](STUDY.md), Gap 7 |
@@ -318,9 +329,9 @@ working human-approval UI.
 
 **It is live**, deployed by GitHub auto-deploy from the `nitrostacklh/mentor-mcp` mirror —
 `sentinel/` at a repo root, because NitroCloud's Connect Repository dialog has no root-directory
-field. `npm run verify:live -- <url>` re-checks the deployed service (16 assertions, including
-that the flashcard's answer appears nowhere in a live withheld payload). Deploys are now one
-command: `npm run push:sentinel`.
+field. `npm run verify:fleet -- <url> <url> <url>` re-checks the three deployed services,
+including that the flashcard's answer appears nowhere in a live withheld payload. Deploys are
+one command per service: `npm run push:sentinel` (and `push:roster`, `push:profile`).
 
 **Next action: record the ≤3-min demo** — script with timings in `DEPLOY.md` §7a.
 
@@ -338,8 +349,8 @@ hand-authored. Every one is now a versioned JSON artifact with tests.
 Also **Gap 2** — Lumina has a real `design` → `component` node and the fixture's plan
 is a byte-identical export from the canvas. **Gap 11** — the tool surface went 23 → 3,
 and back up to 10, but all 10 are now stages of one loop rather than six unrelated
-products; the refusal check in `npm run probe` still reports no tool that can modify a
-student's build.
+products; every server still reports no tool that can modify a student's build
+(`node scripts/tools-of.mjs <app>`).
 
 You do **not** need ChatGPT Plus: NitroStudio's own AI Chat is an MCP client with a model
 picker, gated on NitroCloud sign-in rather than a ChatGPT plan. Confirm with the organizers
@@ -348,3 +359,5 @@ that a Studio demo satisfies the submission rules.
 ## Team
 
 Built by **Megha Pranay Raparla** ([@pranayr710](https://github.com/pranayr710)) and **Mannava Daasaradhi** ([@Mannava-Daasaradhi](https://github.com/Mannava-Daasaradhi)) for the Agentic AI Hackathon 2026 (Amrita Vishwa Vidyapeetham × NitroStack). Originally developed in the hackathon organisation's repository; published here with the full commit history.
+
+The Lumina design canvas (`lumina/`) began as **Himesh Reddy Konda**'s project and was integrated here, with the `component` node and the plan export added for MENTOR. The standalone repository at [pranayr710/lumina](https://github.com/pranayr710/lumina) is the earlier version.

@@ -4,7 +4,7 @@
  *   node scripts/tools-of.mjs mcp-roster
  *   node scripts/tools-of.mjs sentinel --json
  *
- * `npm run probe` is the real journey walker; this exists for the ten seconds after
+ * `npm run walk` is the real journey walker; this exists for the ten seconds after
  * a build when the only question is "did the tools register at all". It launches the
  * app the way NitroStudio does — `node dist/index.js` with the app directory as the
  * working directory, because `@nitrostack/core` resolves widget HTML relative to

@@ -6,9 +6,9 @@
 > and verdict), `mcp-profile/` (MCP-3: student record and flashcards) — each deployed
 > from its own mirror repo. The *ideas* below are all still accurate; some **file paths
 > and module names are not**, because the code moved. Where the two disagree, the code
-> and `GAPS.md` win. Test counts were corrected to the real ones on 2026-07-26:
-> **61 = 47 (sentinel) + 14 (mcp-roster) + 0 (mcp-profile)**. `mcp-profile` genuinely
-> has no tests — see `GAPS.md` Gap 16.
+> and `GAPS.md` win. §12 (tools and code map) has been rewritten for the three servers.
+> Tests today: **117 = 36 (mcp-roster) + 63 (sentinel) + 18 (mcp-profile)**, plus the
+> 26-check end-to-end walk across all three (`npm run verify`).
 
 > **One line:** *"You didn't just write the bug. You designed it."*
 > MENTOR shows a student the exact moment their build stopped matching the plan they drew —
@@ -35,7 +35,7 @@ appears; there's a full [glossary](#15-glossary) at the end.
 9. [Under the hood #2: the drift algorithm, traced on the real bug](#9-under-the-hood-2-the-drift-algorithm-traced-on-the-real-bug)
 10. [Under the hood #3: the two confidence systems](#10-under-the-hood-3-the-two-confidence-systems)
 11. [Under the hood #4: the flashcard gate](#11-under-the-hood-4-the-flashcard-gate)
-12. [The 10 tools and the code map](#12-the-10-tools-and-the-code-map)
+12. [The 23 tools across three servers, and the code map](#12-the-23-tools-across-three-servers-and-the-code-map)
 13. [The two demo projects](#13-the-two-demo-projects)
 14. [Install, run, deploy](#14-install-run-deploy)
 15. [Glossary](#15-glossary)
@@ -553,63 +553,72 @@ place to keep it.)
 
 ---
 
-## 12. The 10 tools and the code map
+## 12. The 23 tools across three servers, and the code map
 
-A connected client sees exactly **10 tools**, grouped into three agents that are three stages of
-one loop. The grouping is deliberate: in MCP the tool list *is* the interface, and grouping makes
-the shape of the loop legible from `tools/list` alone.
+MENTOR is three MCP servers, one per stage of the loop. In MCP the tool list *is* the
+interface, so each server exposes only its own stage, and the one that holds flashcard
+answers (MCP-3) is a separate process from everything else.
 
-### ROSTER — pick your path & role (stage ①)
+### MCP-1 · roster (`mcp-roster/`, 8 tools): role, project, brief, design check, checkpoints
 | Tool | Does |
 |---|---|
-| `browse_catalog` | Show the curated menu: product types → projects → roles. |
-| `open_brief` | Open a role's brief: what you **own**, what you're **given**, what's **not yours**. |
+| `sign_in` | Start or resume a student; opens their record in MCP-3 when it is reachable. |
+| `list_roles` | The roles a student can take, which is the first choice, before any project. |
+| `projects_for_role` | The projects that contain a real job of the chosen role's shape. |
+| `open_brief` | One role on one project: what you **own**, what you are **given**, what is **not yours**. |
+| `open_lesson` | The concept behind a project, as panels to work through. |
+| `check_scope` | Does the design you drew cover your slice and nothing else? (catches *scope* drift) |
+| `checkpoint_spec` | Your brief plus your own design → ordered checkpoint gates and a definition of done, handed to MCP-2. |
+| `roster_status` | What this service is and which peers it can reach. |
 
-### COACH — design check & checkpoints (stages ③–④)
+### MCP-2 · sentinel (`sentinel/`, 6 tools): verification, drift, refusal
 | Tool | Does |
 |---|---|
-| `check_scope` | Confirm the design you drew covers your slice (catches *scope* drift). |
-| `checkpoints` | Turn your own plan into an ordered checklist. |
-| `record_progress` | Log each piece you finish — this log becomes your build history. |
-| `is_it_done` | Judge whether the slice is complete. |
+| `open_session` | Start verifying a student against the spec from MCP-1; refuses a plan that does not match the spec's digest. |
+| `build_event` | Record what the student built or ran, one event or a batch; out-of-order work is recorded, never blocked. |
+| `build_verdict` | Grade the session into a `mentor.verdict/v1` and, when `PROFILE_URL` is set, file it with MCP-3. |
+| `explain_drift` | **The headline.** Runs §9 and renders the `causal-timeline` widget with its confidence. |
+| `withhold_fix` | Explains *why* it will not write the fix: a visible tool call, not just prose. |
+| `mentor_status` | Orientation: what MENTOR needs and which demo is bundled. |
 
-### MENTOR — drift, refusal, reward (stages ⑤–⑥)
+### MCP-3 · profile (`mcp-profile/`, 9 tools): the student record and earned cards
 | Tool | Does |
 |---|---|
-| `explain_drift` | **The headline.** Runs §9, renders the `causal-timeline` widget with confidence. Args optional → falls back to the bundled demo. |
-| `withhold_fix` | Explains *why* it won't write the fix — a visible tool call, not just prose. |
-| `flashcard` | Issues the earned concept, gated on real test output (§11). |
-| `mentor_status` | "What am I / what do I need" orientation. |
+| `open_profile` / `read_profile` | Open or read the student's record: roles, projects, checkpoint history, drift ledger, cards. |
+| `note_role_choice` | Record that a student took a role on a project (called by MCP-1). |
+| `record_verdict` | File a verdict from MCP-2 against the student's record. |
+| `flashcard` | Issue the earned concept, gated on the student's own green test output **and** a green verdict (§11). |
+| `review_flashcard` / `due_cards` | Spaced repetition over the cards a student has earned. |
+| `class_progress` | Instructor only: the class's progress. |
+| `profile_status` | What this service owns and which peers it can reach. |
 
-Plus three **prompts** (`pick_a_project`, `work_the_slice`, `debugging_tutor`) — canned starter
-messages that drive the loop.
+Plus prompts on each server (`pick_a_role`, `review_my_design`, `debugging_tutor`,
+`pick_up_where_i_left_off`, `quiz_me`) that start the loop in a client.
+
+`npm run walk` drives all three servers over stdio and asserts one student's whole journey,
+from the brief to the earned flashcard, on both demo projects (26 checks).
 
 ### Code map
 
 ```
-sentinel/                       ⭐ deployable MCP server — TypeScript, NitroStack SDK, 61 tests
+mcp-roster/                     MCP-1 — catalog, briefs, lessons, scope, checkpoint spec (36 tests)
+└── src/catalog/                catalog.ts · brief.ts · spec.ts · lesson.ts · fixtures.*.ts
+
+sentinel/                       MCP-2 — verification, drift, refusal (63 tests)
 └── src/
-    ├── core/                   the engine
-    │   ├── engine.ts             the incident lifecycle (§8)
-    │   ├── adapter.ts            the DomainAdapter interface
-    │   ├── confidence.ts         the autonomy gate (§10b)
-    │   ├── coordinator.ts        cross-domain coordination
-    │   └── types.ts
+    ├── core/                   the engine: engine.ts (lifecycle, §8), adapter.ts, confidence.ts (§10b)
     ├── modules/
-    │   ├── learn/              ROSTER + COACH
-    │   │   ├── roster.module.ts    browse_catalog, open_brief
-    │   │   ├── coach.module.ts     check_scope, checkpoints, record_progress, is_it_done
-    │   │   ├── catalog.ts / brief.ts / checkpoints.ts / card.ts   the artifact logic
-    │   ├── mentor/             MENTOR
-    │   │   ├── mentor.module.ts    explain_drift, withhold_fix, flashcard, mentor_status
-    │   │   ├── mentor.adapter.ts   the engine-inverting adapter (§8)
-    │   │   ├── drift.ts            the drift algorithm (§9)
-    │   │   ├── plan.ts / build.ts  the artifact parsers (§6)
-    │   ├── sentinel/ ledger/ verdict/ relay/ aegis/   built, tested, UNREGISTERED
-    │   └── …
+    │   ├── verify/             session.ts · verify.ts (gates) · verdict.ts · verify.module.ts (open_session, build_event, build_verdict)
+    │   ├── mentor/             drift.ts (§9) · build.ts · mentor.adapter.ts · mentor.module.ts (explain_drift, withhold_fix, mentor_status)
+    │   └── aegis/              trust guard used by the engine; its tools are not registered
+    ├── shared/                 contracts.ts (the JSON schemas) · plan.ts · peer.ts · identity.ts
     ├── widgets/                the causal-timeline UI (React/Next.js)
-    ├── app.module.ts           registers ONLY roster + coach + mentor (the 10 tools)
-    └── index.ts                bootstrap (McpApplicationFactory)
+    └── app.module.ts           registers MentorModule + VerifyModule
+
+mcp-profile/                    MCP-3 — student record, flashcards (18 tests)
+└── src/                        cards/card.ts (the gate) · profile/ (record + memory/SQLite store)
+
+shared/                         the contracts, synced into each server by scripts/sync_shared.mjs
 
 lumina/                         the design canvas — Next.js + React + ReactFlow + Electron + Python
 ├── c/nodes/ComponentNode.tsx     the "component" box a student draws
@@ -637,8 +646,8 @@ Origin: `pricing.js:12`, confidence **0.91** (§10).
 
 > 🟢 **One test fails on purpose.** The broken build *is* the demo — MENTOR has nothing to explain
 > if it's green. `npm run fixture:check` asserts the failure is still exactly where it should be
-> and **fails loudly if someone "fixes" it.** The project's *own* suite is a separate, passing
-> **61/61**.
+> and **fails loudly if someone "fixes" it.** The project's *own* suites are separate and pass:
+> **117/117** across the three servers.
 
 ### `fixtures/safety-gear/` — vision system, CV role
 The same loop, different shape: **three** owned components (not four), a boundary component the
@@ -657,11 +666,12 @@ exist yet, vs. computing from a stale value), and an **`observed`** history inst
 ### The one command that proves the repo is healthy
 ```bash
 git clone <this-repo>
-cd "AGENTIC AI"
-npm run install:all      # deps for sentinel/ and lumina/
-npm run verify           # build + 61 tests + fixture guard + doc check
+cd mentor
+npm run install:all      # deps for the three servers and lumina/
+npm run verify           # build + 117 tests + fixture guard + 26-check walk + doc check
 ```
-`npm run verify` ends with **61/61 pass** and the fixture guard's `ok` lines. It needs **only
+`npm run verify` ends with **117/117 pass**, the fixture guard's `ok` lines and `ALL CHECKS PASSED`
+from the walk. It needs **only
 Node** — no Python, no network, no key.
 
 ### Run the server and talk to it
@@ -681,8 +691,7 @@ renders the timeline. Ask for the fix → `withhold_fix` declines.
 |---|---|
 | `npm test` | Run the 61-test suite (offline). |
 | `npm run verify` | Build + tests + fixture guard + doc check. |
-| `npm run walk` | Assert the 9 turns a student takes over real MCP; non-zero on regression. |
-| `npm run probe` | Print that journey for reading. |
+| `npm run walk` | Assert one student's journey across all three servers, on both demo projects (26 checks); non-zero on regression. |
 | `npm run fixture:check` | Assert the demo bug is still broken exactly where it should be. |
 | `npm run fixture:test` | Raw runner output: 2 pass, 1 fail (correct). |
 | `npm run pack` | Produce `mentor-deploy.zip` for Cloud. |
@@ -701,10 +710,10 @@ changes nothing. MENTOR serves no static user-supplied paths, so the advisory do
 ### State of things
 | | |
 |---|---|
-| All 10 tools, all 5 artifacts, both demos | ✅ built + tested |
+| All 23 tools across three servers, all 5 artifacts, both demos | ✅ built + tested, end to end over MCP |
 | Causal-timeline widget · refusal (enforced) · flashcard gate | ✅ built |
-| 61/61 tests, offline, no key, no model | ✅ |
-| Deployed to NitroStack Cloud | ⬜ **next** |
+| 117/117 tests + 26-check walk, offline, no key, no model | ✅ |
+| Deployed to NitroStack Cloud | ✅ three servers, 2026-07-26 (`DEPLOY.md` §5b); MCP-2's session tools need a redeploy |
 | ≤3-min demo video | ⬜ (script ready) |
 | n=5 evidence study (Research points) | ⬜ protocol ready in `STUDY.md`, not yet run |
 | Layer 2 interactive lesson panels | ⬜ roadmap |

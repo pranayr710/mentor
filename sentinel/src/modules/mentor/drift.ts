@@ -258,7 +258,7 @@ function scoreConfidence(input: ScoreInput): ConfidenceBreakdown {
   const coverage = built.length === 0 ? 0 : (built.length - unplanned.length) / built.length;
   const determinism = orderDeterminism(plan);
   // `observed` sits between the two originals on purpose. A checkpoint log
-  // (`learn/checkpoints.ts`) is written as the work happens, so the *sequence* —
+  // (`verify/verify.ts`, fed by build_event) is written as the work happens, so the *sequence* —
   // the only thing MENTOR's claim actually rests on — was witnessed rather than
   // remembered. But the student is still the one who declared each checkpoint
   // reached, and a declaration is not a commit. 0.8 prices in that gap and no more.

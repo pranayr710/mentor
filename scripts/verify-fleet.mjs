@@ -7,7 +7,7 @@
  * the position you passed it in, because getting those the wrong way round is
  * exactly the mistake worth catching.
  *
- * `verify:live` checks one service deeply (it drives a real drift report). This
+ * `npm run walk` drives the whole loop locally across the three servers. This
  * checks the *fleet*: that three separate deployments came up, that each is serving
  * its own surface and only its own, and that the thing the whole architecture exists
  * to protect is still true across all of them.

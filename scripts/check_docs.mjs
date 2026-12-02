@@ -28,20 +28,32 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const problems = [];
 const notes = [];
 
-// ── the ground truth: ask the running server ──────────────────────────────────
-async function liveToolNames() {
-  const entry = join(ROOT, 'sentinel', 'dist', 'index.js');
+// ── the ground truth: ask each running server ────────────────────────────────
+//
+// MENTOR is three servers since the split (roster = MCP-1, sentinel = MCP-2,
+// profile = MCP-3), so a tool count in a doc is only right or wrong relative to the
+// server it describes. Each app is started the way NitroStudio starts it: with its
+// own directory as the working directory.
+const APPS = {
+  roster: { dir: 'mcp-roster', names: /\broster\b|MCP-1\b|mentor-roster/i },
+  sentinel: { dir: 'sentinel', names: /\bsentinel\b|MCP-2\b|`mentor 1\.0\.0`|\bmentor 1\.0\.0\b/i },
+  profile: { dir: 'mcp-profile', names: /\bprofile\b|MCP-3\b|mentor-profile/i },
+};
+
+async function liveToolNames(dir) {
+  const entry = join(ROOT, dir, 'dist', 'index.js');
   if (!existsSync(entry)) {
-    notes.push('sentinel/dist not built — skipped the tool-surface checks. Run npm run sentinel:build.');
+    notes.push(`${dir}/dist not built — skipped its tool-surface checks. Run npm --prefix ${dir} run build.`);
     return null;
   }
-  const srv = spawn(process.execPath, [join(ROOT, 'scripts', 'start-mcp.mjs')], {
+  const srv = spawn(process.execPath, ['dist/index.js'], {
+    cwd: join(ROOT, dir),
     stdio: ['pipe', 'pipe', 'ignore'],
   });
   try {
     return await new Promise((resolve, reject) => {
       let buf = '';
-      const timer = setTimeout(() => reject(new Error('server timeout')), 60_000);
+      const timer = setTimeout(() => reject(new Error(`${dir}: server timeout`)), 60_000);
       srv.stdout.on('data', (c) => {
         buf += c.toString();
         let nl;
@@ -64,7 +76,7 @@ async function liveToolNames() {
       send({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} });
     });
   } finally {
-    srv.kill();
+    srv.kill('SIGKILL');
   }
 }
 
@@ -81,7 +93,9 @@ const docs = () => {
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 const lineOf = (text, index) => text.slice(0, index).split('\n').length;
 
-const tools = await liveToolNames();
+const surfaces = {};
+for (const [key, app] of Object.entries(APPS)) surfaces[key] = await liveToolNames(app.dir);
+const tools = Object.values(surfaces).every(Boolean) ? Object.values(surfaces).flat() : null;
 
 // ── 1. any asserted tool count must be the real one ───────────────────────────
 //
@@ -95,7 +109,19 @@ const tools = await liveToolNames();
 // *count* that the code owns and the prose copied — and leaves prose about the
 // platform alone.
 if (tools) {
-  const real = tools.length;
+  const counts = Object.fromEntries(Object.entries(surfaces).map(([k, v]) => [k, v.length]));
+  const total = tools.length;
+  // Which server a sentence is about: the same line if it names one, otherwise the
+  // surrounding lines. A count is right if it matches that server, or the whole
+  // fleet's total when no single server is named.
+  const expectedFor = (line, context) => {
+    for (const where of [line, context]) {
+      const named = Object.entries(APPS).filter(([, a]) => a.names.test(where)).map(([k]) => k);
+      if (named.length === 1) return { allowed: [counts[named[0]]], about: named[0] };
+      if (named.length > 1) return { allowed: [...named.map((k) => counts[k]), total], about: named.join('/') };
+    }
+    return { allowed: [total, counts.sentinel], about: 'the fleet' };
+  };
   const pattern = /(?:tools \((\d+)\)|(?:exactly |returns )?(\d+) tools)/gi;
   // A wrong count is legitimate when the sentence is history ("was exposing 23"),
   // a transition ("went 23 → 3"), or a diagnostic ("if you see 23, …").
@@ -111,15 +137,16 @@ if (tools) {
     const lines = text.split('\n');
     for (const m of text.matchAll(pattern)) {
       const n = Number(m[1] ?? m[2]);
-      if (n === real) continue;
       const line = lineOf(text, m.index);
       // Markdown wraps, so the qualifying word is frequently on the line above the
       // number. Judging one line at a time produced two false positives on prose
       // that was already correct, so look at the sentence's neighbourhood instead.
       const context = lines.slice(Math.max(0, line - 3), line + 1).join(' ');
+      const { allowed, about } = expectedFor(lines[line - 1] ?? '', context);
+      if (allowed.includes(n)) continue;
       if (HISTORICAL.test(context)) continue;
       problems.push(
-        `${rel}:${line} asserts "${m[0]}" but the built server serves ${real}\n      ${context.trim().slice(0, 130)}`,
+        `${rel}:${line} asserts "${m[0]}" about ${about}, which serves ${allowed.join(' or ')}\n      ${(lines[line - 1] ?? '').trim().slice(0, 130)}`,
       );
     }
   }
@@ -186,8 +213,8 @@ for (const n of notes) console.log(`  note  ${n}`);
 if (problems.length) {
   console.error(R(`\nFAIL — ${problems.length} doc(s) contradict the code:\n`));
   for (const p of problems) console.error(`  · ${p}`);
-  console.error('\nThese are the discrepancies a judge finds by running tools/list after reading the docs.');
+  console.error('\nThese are the discrepancies a reader finds by running tools/list after reading the docs.');
   process.exit(1);
 }
 
-console.log(G('ok') + `  docs agree with the code${tools ? ` (${tools.length} tools: ${tools.join(', ')})` : ''}`);
+console.log(G('ok') + `  docs agree with the code${tools ? ` (roster ${surfaces.roster.length}, sentinel ${surfaces.sentinel.length}, profile ${surfaces.profile.length} tools)` : ''}`);
