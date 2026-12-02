@@ -88,7 +88,7 @@ function strip(value) {
 }
 
 const syncProblems = [];
-const bundlePath = join(ROOT, 'sentinel', 'dist', 'modules', 'mentor', 'fixtures.js');
+const bundlePath = join(ROOT, 'sentinel', 'dist', 'modules', 'mentor', 'fixtures.demo.js');
 
 if (!existsSync(bundlePath)) {
   console.log('note  skipped embedded-fixture sync check — sentinel/dist not built yet');
@@ -96,15 +96,19 @@ if (!existsSync(bundlePath)) {
 } else {
   const bundled = await import(pathToFileURL(bundlePath).href);
   const pairs = [
-    ['plan.lumina.json', bundled.PRICING_PLAN_JSON, join(ROOT, 'fixtures', 'pricing', 'plan.lumina.json')],
-    ['build.history.json', bundled.PRICING_BUILD_JSON, join(ROOT, 'fixtures', 'pricing', 'build.history.json')],
+    ['plan.lumina.json', bundled.DEMO_PLAN_JSON?.pricing, join(ROOT, 'fixtures', 'pricing', 'plan.lumina.json')],
+    ['build.history.json', bundled.DEMO_BUILD_JSON?.pricing, join(ROOT, 'fixtures', 'pricing', 'build.history.json')],
   ];
   for (const [label, embedded, diskPath] of pairs) {
+    if (typeof embedded !== 'string') {
+      syncProblems.push(`${label} has no embedded copy for pricing in fixtures.demo.ts`);
+      continue;
+    }
     const a = strip(JSON.parse(embedded));
     const b = strip(JSON.parse(readFileSync(diskPath, 'utf8')));
     if (JSON.stringify(a) !== JSON.stringify(b)) {
       syncProblems.push(
-        `${label} has drifted from the copy embedded in sentinel/src/modules/mentor/fixtures.ts — ` +
+        `${label} has drifted from the copy embedded in sentinel/src/modules/mentor/fixtures.demo.ts — ` +
           'update whichever is stale so the demo matches the documented fixture',
       );
     }
@@ -114,7 +118,7 @@ if (!existsSync(bundlePath)) {
   const diskSource = readFileSync(join(ROOT, 'fixtures', 'pricing', 'build', 'pricing.js'), 'utf8');
   if (diskSource.replace(/\r\n/g, '\n') !== bundled.PRICING_BUILD_SOURCE.replace(/\r\n/g, '\n')) {
     syncProblems.push(
-      'fixtures/pricing/build/pricing.js differs from PRICING_BUILD_SOURCE in fixtures.ts — ' +
+      'fixtures/pricing/build/pricing.js differs from PRICING_BUILD_SOURCE in fixtures.demo.ts — ' +
         'MENTOR would show the student source they are not actually running',
     );
   }
