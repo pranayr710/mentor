@@ -491,7 +491,7 @@ fifteen platform tool names finds none of them.
 
 ## Gap 10 — Lumina hygiene 🟢
 
-- **The original `C:\Users\himes\lumina` has ~25 modified files never committed** (as of
+- **The original standalone `lumina` checkout had ~25 modified files never committed** (as of
   the copy). This monorepo has that working-tree state, so nothing is lost — but the
   original repo's `main` is behind its own disk. Worth a commit there for a clean
   fallback.
